@@ -10,8 +10,18 @@ class song:
 
 
 class playlist:
-    def __init__(self):
+    def __init__(self, name):
+        self.name = name
         self.contents = []
+
+    def add(self, song):
+        self.contents.append(song)
+    
+    def see_contents(self):
+        return self.contents
+    
+    def __repr__(self):
+        return self.name
 
 
 
@@ -22,12 +32,6 @@ def add_song(link, no_playlist=True, playlist='downloads'):
     ydl_opts = {
         'quiet': True,
         'format': 'bestaudio',
-        #'postprocessors': [{
-        #    'key': 'FFmpegExtractAudio',
-        #    'preferredcodec': 'mp3',
-        #    'preferredquality': '192',
-        #}],
-
         'outtmpl': os.path.join(playlist_folder, '%(title)s.%(ext)s'),
         'noplaylist': no_playlist,
 

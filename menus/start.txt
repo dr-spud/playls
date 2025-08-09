@@ -1,0 +1,4 @@
+What would you like to do?
+--- (A)dd a song
+--- (C)heck playlists
+--- (Q)uit
