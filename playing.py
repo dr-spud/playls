@@ -1,5 +1,6 @@
 import os
 from songs import playlist
+import mpv
 
 
 def load_playlists():
@@ -17,7 +18,10 @@ def load_playlists():
     
     return playlists
 
-load_playlists()
+def play(song):
+    player = mpv.MPV()
+    player.play(song)
+    player.wait_for_playback()
 
 
         
