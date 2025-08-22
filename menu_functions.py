@@ -1,7 +1,9 @@
 import os
 import subprocess
 
-from playing import load_playlists, play
+from playing_functions import play, sync
+
+playlists = sync()
 
 def add_song_menu():
     subprocess.run(['clear'])
@@ -16,7 +18,29 @@ def add_song_menu():
     print("Finished!")
     load_playlists()
 
-def playlist_menu(playlists):
+def starting_menu():
+
+    if not os.path.exists('./playlists'):
+        os.makedirs('./playlists')
+
+    subprocess.run(['clear'])
+    print(open("menus/play-ls_ascii.txt").read())
+    print(open("menus/start.txt").read())
+
+    response = input("::::").lower()
+    match response:
+        case "a":
+            add_song_menu()
+        case "c":
+            print("opening playlist menu")
+            playlist_menu()
+        case "q":
+            print("goodbye!")
+            return
+        case _:
+            starting_menu()
+
+def playlist_menu():
     num = 1
     subprocess.run(['clear'])
     playlists_dict = {}
@@ -24,17 +48,16 @@ def playlist_menu(playlists):
 
     for pl in playlists:
         playlists_dict[num] = pl
-        print(f"{num}: {pl}\n--------------------------------\n")
+        print(f"{num}: {pl.title}\n--------------------------------\n")
         num += 1
         
 
     print(open("menus/playlist_menu.txt").read())
-    print(playlists_dict)
     response = input("::::").lower()
 
     match response:
         case "b":
-            main()
+            starting_menu()
         case "s":
             choosing = True
             while choosing is True:
@@ -46,29 +69,31 @@ def playlist_menu(playlists):
                     print("invalid choice")
             
         case _:
-            playlist_menu(playlists)
+            playlist_menu()
 
 def open_playlist_menu(playlist):
     subprocess.run(['clear'])
-    path = os.path.join(os.path.abspath("./playlists"), str(playlist))
-
     song_dict = {}
-    num = 1
-
-    for song in os.listdir(path):
-        song_dict[num] = os.path.join(str(path), str(song))
-        print(f"{num} -|- {song.rstrip(".webm")}")
-        num += 1
+    
+    for s in playlist.songs:
+        print(f"{s.num}|{s.title}")
+        song_dict[s.num] = s
     
     print(open("menus/song_menu.txt").read())
 
     user_input = input("::::").lower()
     match user_input:
         case "p":
+            print(song_dict)
             song_choice = input("which song would you like to play?")
             chosen_song = song_dict[int(song_choice)]
-            play(chosen_song)
+            play(chosen_song.fullpath)
+            print("goodbye")
+        case "b":
+            playlist_menu()
 
 
-def playing_menu():
-    pass
+def playing_menu(metadata):
+    subprocess.run(["clear"])
+    print("Currently playing")
+    print(metadata)
